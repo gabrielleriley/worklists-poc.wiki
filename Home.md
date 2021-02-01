@@ -13,20 +13,6 @@ Some of the main difficulties that novice angular developers experience in the P
 A POC was created to demonstrate methods to reduce the complexity of our codebase through component and service composition, standardized NgRx state and service interfaces, and code generation schematics: https://github.com/gabrielleriley/worklists-poc/tree/workshop
 
 ## Solutions
-
-### Standardize NgRx usage via Entity State and Schematics
-
-Many features simply use NgRx as a middle-man to call their API service, so some developers do not understand why they should bother writing extra code. However, NgRx can be a useful tool to monitor resource CRUD action state and enforce resource business workflows through reducers and effects (ex: when an appointment is scheduled, then send notifications to participants).
-
-The `@ngrx/entity` library provides an entity state interface and helper functions to reduce the complexity involved in maintaining a list of resources. The POC extended the NgRx entity state in order to create the "loadable entity" library to provide interfaces and helper functions to:
-
-* Monitor the state (loading, completed, failed) of CRUD actions performed for a API resource
-* Manage the resource collection's current pagination and query criteria through partial criteria updates
-* Create actions, reducers, effects with minimal code while still providing full control to the developer
-* Generate a fully implemented and customizable facade with a standard interface
-
-The loadable-interface library, combined with its corresponding schematics, greatly reduces the burden of planning and writing a feature's resource state management.
-
 ### Compose reusable components and tools
 
 Without UX and product management buy-in for a library of black-box components, new feature epics will continue to force teams to make updates to complex, widely reused components. Each update to these shared components increases their complexity and introduces a risk of breaking existing features. These problems can be avoided by breaking down reusable logic and components into small, composable pieces. Through composition, we can implement new functionality in an additive way without changing existing code. 
@@ -43,6 +29,19 @@ The POC app recreated the paginated card-list (`nx-list`) pattern with composabl
 #### Single Responsibility Services for Common Functionality
 
 In the POC app, persistent table selection logic was implemented as a reusable class: `PersistedTableSelections`. This class kept track of selections across all pages and implemented select-all page functionality. In order to use this class, the developer just needed to initialize the class, provide the class with new entity IDs as they fetched, and bind their template checkboxes to the class's properties. Examples of this class's usage are provided in the appendix.
+
+### Standardize NgRx usage via Entity State and Schematics
+
+Many features simply use NgRx as a middle-man to call their API service, so some developers do not understand why they should bother writing extra code. However, NgRx can be a useful tool to monitor resource CRUD action state and enforce resource business workflows through reducers and effects (ex: when an appointment is scheduled, then send notifications to participants).
+
+The `@ngrx/entity` library provides an entity state interface and helper functions to reduce the complexity involved in maintaining a list of resources. The POC extended the NgRx entity state in order to create the "loadable entity" library to provide interfaces and helper functions to:
+
+* Monitor the state (loading, completed, failed) of CRUD actions performed for a API resource
+* Manage the resource collection's current pagination and query criteria through partial criteria updates
+* Create actions, reducers, effects with minimal code while still providing full control to the developer
+* Generate a fully implemented and customizable facade with a standard interface
+
+The loadable-interface library, combined with its corresponding schematics, greatly reduces the burden of planning and writing a feature's resource state management.
 
 ### Angular Schematics
 
