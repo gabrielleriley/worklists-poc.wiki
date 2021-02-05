@@ -200,21 +200,3 @@ Error: Could not find column with id "XYZ".
 **Solution**
 
 Check the array of names you are providing to your table's `*matHeaderRowDef` input and ensure they all align with some `matColumnDef` attributes that you've set.
-
-
-
-### Command Line Errors
-
-#### Ivy Library Message
-
-**Error Message**
-
-```
-error NG6002: Appears in the NgModule.imports of AppModule, but itself has errors
-"This likely means that the library (@angular/material/menu) which declares MatMenuModule has not been processed correctly by ngcc, or is not compatible with Angular Ivy. Check if a newer version of the library is available, and update if so. Also consider checking with the library's authors to see if the library is expected to be compatible with Ivy."
-
-```
-
-**Solution**
-
-Quit the build (Ctrl + C) and re-run via `npm run start` and then the newly added modules will be compiled.
