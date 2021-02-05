@@ -2,20 +2,25 @@
 
 ## Blockers
 
-Some of the main difficulties that novice angular developers experience in the P+ codebase include:
+Some of the main difficulties that developers experience in the P+ Angular codebase include:
 
+* Implementing new product requirements in reused code
+* Asynchronous programming with rxjs
 * Creating and managing NgRx state, specifically:
   * Designing state interfaces
   * Understanding and efficiently scaffolding boilerplate NgRx code
-* Asynchronous programming with rxjs
-* Implementing new product requirements in reused code
 
-A POC was created to demonstrate methods to reduce the complexity of our codebase through component and service composition, standardized NgRx state and service interfaces, and code generation schematics: https://github.com/gabrielleriley/worklists-poc/tree/workshop
+A POC was created to demonstrate methods to reduce the complexity of our codebase through component and service composition, standardized NgRx state and service interfaces, and code generation schematics. 
+
+A tutorial to use the schematics and components was created at: https://github.com/gabrielleriley/worklists-poc/wiki/Workshop
+
+Branch with completed tutorial: https://github.com/gabrielleriley/worklists-poc/tree/workshop
 
 ## Solutions
-### Compose reusable components and tools
 
-Without UX and product management buy-in for a library of black-box components, new feature epics will continue to force teams to make updates to complex, widely reused components. Each update to these shared components increases their complexity and introduces a risk of breaking existing features. These problems can be avoided by breaking down reusable logic and components into small, composable pieces. Through composition, we can implement new functionality in an additive way without changing existing code. 
+### 1. Compose reusable components and tools
+
+Without UX and product management buy-in for a library of workflow components, new feature epics will continue to force teams to make updates to complex, widely reused components. Each update to these shared components increases their complexity and introduces a risk of breaking existing features. These problems can be avoided by breaking down reusable logic and components into small, composable pieces. Through composition, we can implement new functionality in an additive way without changing existing code. 
 
 Some prime targets for reusability include:
 
@@ -24,15 +29,20 @@ Some prime targets for reusability include:
 
 #### Composable Components for UX and Styling
 
-The POC app recreated the paginated card-list (`nx-list`) pattern with composable components containing minimal logic. Via these components, styling and basic user interaction patterns were applied depending upon the table data state. This composable design gives the development team direct access to their form group and material component APIs, which enables the team to easily implement new functionality as required by business needs. Additionally, by providing developers with direct access to their form controls, we can align our frontend code with examples widely found in online Angular guides and documentation and reduce the prerequisite rxjs knowledge required to be productive in the frontend codebase.
+The POC app recreated the paginated card-list (`nx-list`) pattern with composable components containing minimal logic. These components existed in the feature's template alongside Angular Material components (filters, table, paginator) to enforce styling and user interaction patterns. This method of component composition gives development teams direct access to their form group and Angular Material component APIs, which can improve Angular development efficiency by:
+
+* Improving the utility of online Angular documentation, tutorials, and code examples
+* Reducing the amount of template and form setup code in the component
+
+* Simplifying the process of implementing new functionality as required by business needs
 
 #### Single Responsibility Services for Common Functionality
 
-In the POC app, persistent table selection logic was implemented as a reusable class: `PersistedTableSelections`. This class kept track of selections across all pages and implemented select-all page functionality. In order to use this class, the developer just needed to initialize the class, provide the class with new entity IDs as they fetched, and bind their template checkboxes to the class's properties. Examples of this class's usage are provided in the appendix.
+There are many opportunities to encapsulate commonly used, simple component-management functionality in small classes or services to reduce redundant code. Table selection logic was implemented as a reusable class: `PersistedTableSelections`. This class kept track of selections across all pages and implemented select-all page functionality. In order to use this class, the developer just needed to initialize the class, provide the class with new entity IDs as they fetched, and bind their template checkboxes to the class's properties. 
 
-### Standardize NgRx usage via Entity State and Schematics
+### 2. Standardize NgRx usage via Entity State and Schematics
 
-Many features simply use NgRx as a middle-man to call their API service, so some developers do not understand why they should bother writing extra code. However, NgRx can be a useful tool to monitor resource CRUD action state and enforce resource business workflows through reducers and effects (ex: when an appointment is scheduled, then send notifications to participants).
+Most pages in P+ contain simple, independent features that do not interact with other states in the global store. Consequently, some teams do not understand the benefit of NgRx over directly calling their APIs. However, NgRx can still be a useful tool for isolated features to monitor resource CRUD action state and enforce some basic data workflows (ex: when an item is updated, then refetch all items).
 
 The `@ngrx/entity` library provides an entity state interface and helper functions to reduce the complexity involved in maintaining a list of resources. The POC extended the NgRx entity state in order to create the "loadable entity" library to provide interfaces and helper functions to:
 
@@ -43,21 +53,21 @@ The `@ngrx/entity` library provides an entity state interface and helper functio
 
 The loadable-interface library, combined with its corresponding schematics, greatly reduces the burden of planning and writing a feature's resource state management.
 
-### Angular Schematics
+### 3. Angular Schematics
 
 Through schematics, we can provide templates for common design patterns using best-practices.
 
-#### NgRx Schematics
+The POC included two basic schematics: an entity NgRx schematic and a paginated card-list component. The NgRx schematic generated all boilerplate code for an entity store and only required the developer to define their entity interface and implement a service to map their API service calls to their entity. The paginated list component generated a custom paginated card-list component that could include row selection, row actions, and "remembered" filter settings depending upon a few prompts.
 
-The POC included a basic schematic to scaffold all of the NgRx boilerplate code. Once the schematic is run, the developer simply needs to define their entity interface and implement a service to call relevant API endpoints and map the DTO to their entity.
+## Implementation Effort
 
-#### Component Schematics
+### Composable Components and Schematics
 
-The POC included a schematic to generate a custom paginated card-list component that could include row selection, row actions, and "remembered" filter settings depending upon a few prompts. 
+The composable components and component schematic can be utilized in the application with minimal effort after renaming the components and updating the schematic.
 
-### Improve Onboarding for New Developers
+### NgRx "Loadable Entity" Store
 
-All developers without Angular experience should complete the Tour of Heroes tutorial during their onboarding process. Additionally, similar to the `workshop` branch of the POC, we can create an additional onboarding exercise to guide new developers through using common Angular Material components, composing view model data via basic rxjs operators for the async pipe, and unit testing components and services. 
+Feature teams can begin immediately expanding their usage of the NgRx library and implement the Loadable Entity interface in their entity stores. Helper methods and services can be moved into the app after unit tests and minor refactors have been completed.
 
 ## Implementation Challenges
 
@@ -67,9 +77,9 @@ Increased developer freedom introduces the potential for increased UX variation 
 
 ### Developer Education
 
-In order to discourage inappropriate changes to established reusable components and services, we should educate developers on strategies to create composable single-responsibility components through wiki guides, code comments, and our onboarding process, and we should monitor code changes to reused components on a regular basis. When unsuitable changes are made to an existing component, then the new inputs and methods can be marked as deprecated and a tech debt story should be created to refactor out the new logic. If the new logic is applicable to multiple features, then the new logic can be refactored into a new reusable service or component; otherwise, it can be relocated back to its feature's component. Since existing reusable components should begin with minimal logic, all tech debt refactors should be trivial.
+In order to discourage unsuitable changes to established reusable components and services, we should educate developers on strategies to create composable single-responsibility components through wiki guides, code documentation comments, and our onboarding process. Additionally, we can monitor code changes to reused components on a regular basis. When unsuitable changes are made to an existing component, then the new inputs and methods can be marked as deprecated and a tech debt story should be created to refactor out the new logic. If the new logic is applicable to multiple features, then the new logic can be refactored into a new reusable service or component; otherwise, it can be relocated back to its feature's component. Since existing reusable components should begin with minimal logic, all tech debt refactors should be trivial.
 
-## Appendix
+## Code Examples
 
 ### Example Card-List Template
 
@@ -143,3 +153,43 @@ In the POC, card-list components are composed with the following pattern:
             </td>
         </ng-container>
 ```
+
+### Loadable Entity State Interfaces
+
+```typescript
+export enum LoadableAction {
+    Create = 'Create - Loadable Entity',
+    ReadAll = 'Read All - Loadable Entity',
+    ReadPage = 'Read Page - Loadable Entity',
+    Update = 'Update - Loadable Entity',
+    Patch = 'Patch - Loadable Entity',
+    DeleteEntity = 'Delete by Entity - Loadable Entity',
+    DeleteByKey = 'Delete by Key - Loadable Entity',
+    CustomAction = 'Custom Action - Loadable Entity',
+}
+
+export interface ILoadableActionTimestamp<CustomActionTypeEnum = {}> {
+    loadableActionType: LoadableAction,
+    timestamp: Date,
+    identity?: string | number;
+    nonCrudActionTypeName?: CustomActionTypeEnum; // Intended for tracking extraneous "action" HTTP endpoints (ex: send, publish, etc)
+}
+
+export interface ILoadablePageInfo {
+    pageIndex: number;
+    pageSize: number;
+}
+
+interface ILoadableEntityProperties<Criteria = {}> {
+    totalEntitiesCount: number;
+    inProgressActions: ILoadableActionTimestamp[];
+    completedActions: ILoadableActionTimestamp[];
+    failedActions: ILoadableActionErrorTimestamp[];
+    criteria: Criteria;
+}
+
+export interface ILoadableEntityPageProperties<Criteria = {}> extends ILoadableEntityProperties<Criteria> {
+    currentPage: ILoadablePageInfo;
+}
+```
+
