@@ -63,7 +63,7 @@ The API has the following endpoints:
    3. Selectable: Y
    4. Remembered: Y
    5. Hamburger menu: Y
-3. Admire your newly created files in `demo-app/src/app/pages/user-worklist`
+3. Look through the newly created files in `demo-app/src/app/pages/user-worklist`
 4. Add the UserFeatureModule to `imports` array in AppModule (`src/app/app.module.ts`)
 5. Add `<app-user-table></app-user-table>` to `app/app.component.html`
 
