@@ -59,16 +59,6 @@ Through schematics, we can provide templates for common design patterns using be
 
 The POC included two basic schematics: an entity NgRx schematic and a paginated card-list component. The NgRx schematic generated all boilerplate code for an entity store and only required the developer to define their entity interface and implement a service to map their API service calls to their entity. The paginated list component generated a custom paginated card-list component that could include row selection, row actions, and "remembered" filter settings depending upon a few prompts.
 
-## Implementation Effort
-
-### Composable Components and Schematics
-
-The composable components and component schematic can be utilized in the application with minimal effort after renaming the components and updating the schematic.
-
-### NgRx "Loadable Entity" Store
-
-Feature teams can begin immediately expanding their usage of the NgRx library and implement the Loadable Entity interface in their entity stores. Helper methods and services can be moved into the app after unit tests and minor refactors have been completed.
-
 ## Implementation Challenges
 
 ### Reduce UX Variation
@@ -172,7 +162,7 @@ export interface ILoadableActionTimestamp<CustomActionTypeEnum = {}> {
     loadableActionType: LoadableAction,
     timestamp: Date,
     identity?: string | number;
-    nonCrudActionTypeName?: CustomActionTypeEnum; // Intended for tracking extraneous "action" HTTP endpoints (ex: send, publish, etc)
+    nonCrudActionTypeName?: CustomActionTypeEnum;
 }
 
 export interface ILoadablePageInfo {
